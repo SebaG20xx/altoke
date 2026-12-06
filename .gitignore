@@ -1,0 +1,23 @@
+# Solo se publican android/, web/ y las imágenes de la ficha.
+/*.xapk
+/extracted/
+/app/
+/design/
+/.impeccable/
+/merval_tiempos.js
+/PRODUCT.md
+/play/*.aab
+
+# Android
+.gradle/
+build/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+
+# Web
+web/.wrangler/
+node_modules/

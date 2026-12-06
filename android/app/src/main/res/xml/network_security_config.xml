@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ms4.metrovalparaiso.cl no envía su certificado intermedio (GlobalSign GCC R46 AlphaSSL CA 2025),
+  así que Android no puede armar la cadena. Se incluye ese intermedio como ancla solo para ese dominio;
+  el certificado del servidor se sigue verificando. Sin tráfico en texto plano.
+  Vence el 2029-06-22: actualizar si el sitio cambia de certificado.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">ms4.metrovalparaiso.cl</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/alphassl_ca_2025" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,82 @@
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("/fuentes/barlow_sc_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --suelo: #f2f4f6;
+  --panel: #ffffff;
+  --linea: #dde1e6;
+  --tinta: #111418;
+  --gris: #5a6470;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --suelo: #111418;
+    --panel: #1c2128;
+    --linea: #262c34;
+    --tinta: #ffffff;
+    --gris: #9aa4ae;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--suelo);
+  color: var(--tinta);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.marca {
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 1.125rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+h1, h2 {
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(2.25rem, 8vw, 3.25rem); margin: 2.5rem 0 0.75rem; }
+h2 { font-size: 1.5rem; margin: 2.25rem 0 0.5rem; }
+
+p, li { max-width: 65ch; }
+ul { padding-left: 1.25rem; }
+
+.bajada { color: var(--gris); font-size: 1.125rem; }
+
+.panel {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.panel p { margin: 0.25rem 0; }
+
+a { color: var(--tinta); text-underline-offset: 0.2em; }
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linea);
+  color: var(--gris);
+  font-size: 0.9375rem;
+}
