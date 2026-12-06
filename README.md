@@ -41,6 +41,12 @@ Sin `android/keystore.properties` la versión release se firma con la llave de d
 - `web/` — sitio y [política de privacidad](https://altoke.sebag20xx.cl/privacidad/), publicado con Cloudflare Workers (`npx wrangler deploy`).
 - `play/` — ícono, gráfico destacado y capturas de la ficha de Google Play.
 
+## Licencia
+
+El código se distribuye bajo la [GNU GPL v3](LICENSE): puedes usarlo, modificarlo y redistribuirlo, pero si publicas una versión modificada debes liberar su código con la misma licencia.
+
+El nombre "AlToke" y su ícono no están incluidos en la licencia: si publicas una versión modificada, usa otro nombre y otro ícono.
+
 ## Créditos
 
 Tipografía [Barlow Semi Condensed](https://fonts.google.com/specimen/Barlow+Semi+Condensed), licencia SIL Open Font License 1.1.
