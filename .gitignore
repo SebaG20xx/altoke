@@ -7,6 +7,7 @@
 /merval_tiempos.js
 /PRODUCT.md
 /play/*.aab
+/play/*.apk
 
 # Android
 .gradle/
