@@ -83,6 +83,18 @@ data class Servicio(
     val estimado: Boolean = false,
 )
 
+/**
+ * Estación donde termina el tren, sin el "Hasta" de la API ("Hasta Sargento Aldea" → "Sargento Aldea").
+ * Hacia Limache hay recorridos cortos que terminan en Sargento Aldea (sobre todo en hora punta).
+ */
+val Servicio.terminaEn: String get() = hasta.trim().replaceFirst(Regex("^hasta\\s+",RegexOption.IGNORE_CASE), "")
+
+/** El tren termina antes de la terminal (p. ej. en Sargento Aldea en vez de Limache). */
+val Servicio.corto: Boolean get() = terminaEn.isNotEmpty() && terminaEn != "Limache" && terminaEn != "Puerto"
+
+/** Abreviado para espacios chicos: "Sargento Aldea" → "Sgto. Aldea". */
+fun abreviado(nombre: String) = nombre.replace("Sargento", "Sgto.")
+
 data class Consulta(val servicios: List<Servicio>, val incidencias: List<String>, val estado: String? = null)
 
 data class Salidas(
@@ -99,6 +111,8 @@ data class Tren(
     val proxima: Int,
     val minutos: Int,
     val vieneDe: Int?, // null: está en la terminal de origen, por salir
+    val terminaEn: String = "",
+    val corto: Boolean = false,
 )
 
 class MervalApi {
@@ -211,7 +225,7 @@ class MervalApi {
         return paradas.map { (idServicio, lista) ->
             val (proxima, s) = lista.minBy { it.second.minutos }
             val anterior = if (sentido == Sentido.LIMACHE) proxima - 1 else proxima + 1
-            Tren(idServicio, sentido, s.doble, proxima, s.minutos, anterior.takeIf { it in 1..20 })
+            Tren(idServicio, sentido, s.doble, proxima, s.minutos, anterior.takeIf { it in 1..20 }, s.terminaEn, s.corto)
         }
     }
 

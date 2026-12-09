@@ -3,6 +3,7 @@ package cl.sebag20xx.altoke.data
 /**
  * Datos simulados para las capturas de la ficha de Play (solo en la compilación "demo").
  * Trenes cada 12 min desde cada terminal, con tiempos entre estaciones aproximados a los reales.
+ * Uno de cada tres hacia Limache termina en Sargento Aldea.
  * Un tren hacia Puerto se atrasa 3 min a los 25 s de verlo, para mostrar el aviso de atraso.
  */
 object Demo {
@@ -32,7 +33,11 @@ object Demo {
             val faltan = if (hacia == Sentido.LIMACHE) desdePuerto[origen] - recorrido
             else (total - desdePuerto[origen]) - recorrido
             if (faltan < 0) continue
-            servicios += Servicio(id, nombreDe(hacia.destino), doble = (salida / CADA) % 2 == 0, minutos = faltan.toInt())
+            // Uno de cada tres hacia Limache es corto: termina en Sargento Aldea, como en hora punta.
+            val corto = hacia == Sentido.LIMACHE && (salida / CADA) % 3 == 1
+            if (corto && origen > 18) continue
+            val hasta = "Hasta " + if (corto) "Sargento Aldea" else nombreDe(hacia.destino)
+            servicios += Servicio(id, hasta, doble = (salida / CADA) % 2 == 0, minutos = faltan.toInt())
         }
         return Consulta(servicios.sortedBy { it.minutos }.take(5), emptyList())
     }

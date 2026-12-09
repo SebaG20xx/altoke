@@ -15,8 +15,8 @@ android {
         // 36 cumple el mínimo de Play (desde el 31-08-2026). Con 37 Play exigirá el botón de ubicación
         // del sistema (desde el 27-01-2027); subir cuando se implemente.
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.1"
+        versionCode = 5
+        versionName = "0.3.2"
     }
 
     // Llave de subida a Play: se lee de keystore.properties (fuera de git). Sin ese archivo,

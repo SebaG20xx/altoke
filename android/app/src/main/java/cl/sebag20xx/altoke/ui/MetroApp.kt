@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,6 +72,9 @@ import cl.sebag20xx.altoke.data.PUERTO
 import cl.sebag20xx.altoke.data.Sentido
 import cl.sebag20xx.altoke.data.Servicio
 import cl.sebag20xx.altoke.data.Tren
+import cl.sebag20xx.altoke.data.abreviado
+import cl.sebag20xx.altoke.data.corto
+import cl.sebag20xx.altoke.data.terminaEn
 import cl.sebag20xx.altoke.data.nombreDe
 import cl.sebag20xx.altoke.data.sinTrenes
 import java.text.SimpleDateFormat
@@ -232,7 +237,7 @@ private fun PantallaEstacion(
 
         item(key = "pie") {
             Text(
-                "App no oficial",
+                "App no oficial: no representa a EFE ni a Metro Valparaíso",
                 fontSize = 12.sp, color = t.gris, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
         }
@@ -297,7 +302,7 @@ private fun Proximo(sv: Servicio, tren: Tren?, atraso: Int?, estacion: Int) {
     val t = LocalTablero.current
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics(mergeDescendants = true) {
         contentDescription = (if (sv.minutos == 0) "Llegando" else "${if (sv.estimado) "unos " else ""}${sv.minutos} minutos") +
-            ", pasa a las ${pasa(sv.minutos)}"
+            ", pasa a las ${pasa(sv.minutos)}" + (destino(sv, estacion)?.let { ", $it" } ?: "")
     }) {
         if (sv.minutos == 0) {
             Text("Llegando", style = Tipo.grande, color = if (atraso != null) t.alerta else t.tinta)
@@ -307,6 +312,9 @@ private fun Proximo(sv: Servicio, tren: Tren?, atraso: Int?, estacion: Int) {
         }
         Spacer(Modifier.weight(1f))
         Text(pasa(sv.minutos), style = Tipo.hora, color = if (atraso != null) t.alerta else t.gris, modifier = Modifier.padding(bottom = 8.dp))
+    }
+    destino(sv, estacion)?.let {
+        Text(it, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = if (sv.corto) t.alerta else t.suave)
     }
     Text(detalle(sv, tren, atraso, estacion, largo = true), fontSize = 15.sp, color = if (atraso != null) t.alerta else t.suave)
 }
@@ -319,14 +327,23 @@ private fun FilaTablero(sv: Servicio, tren: Tren?, atraso: Int?, estacion: Int, 
             .padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 44.dp)
             .clearAndSetSemantics {
                 contentDescription = (if (sv.minutos == 0) "Llegando" else "${if (sv.estimado) "unos " else ""}${sv.minutos} minutos") +
-                    ", " + detalle(sv, tren, atraso, estacion, largo = true) + ", pasa a las " + pasa(sv.minutos)
+                    ", " + detalle(sv, tren, atraso, estacion, largo = true) + ", pasa a las " + pasa(sv.minutos) +
+                    (destino(sv, estacion)?.let { ", $it" } ?: "")
             },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val color = if (atraso != null) t.alerta else t.tinta
         Text((if (sv.estimado) "~" else "") + sv.minutos, style = Tipo.minFila, color = color, modifier = Modifier.width(56.dp))
-        Text(detalle(sv, tren, atraso, estacion, largo = false), fontSize = 15.sp, color = t.tinta, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(detalle(sv, tren, atraso, estacion, largo = false), fontSize = 15.sp, color = t.tinta)
+            destinoCorto(sv, estacion)?.let {
+                Text(
+                    it, fontSize = 13.sp, color = if (sv.corto) t.alerta else t.gris,
+                    fontWeight = if (sv.corto) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
+        }
         Text(pasa(sv.minutos), style = Tipo.horaFila, color = color, textAlign = TextAlign.End, modifier = Modifier.width(64.dp))
     }
     Box(Modifier.padding(horizontal = 0.dp).fillMaxWidth().heightIn(min = 1.dp).background(t.linea))
@@ -345,7 +362,7 @@ private fun OtroSentido(st: UiState, onSentido: (Sentido) -> Unit) {
     val texto = when {
         prox == null -> "$nombre: sin trenes por ahora"
         prox.minutos == 0 -> "$nombre: uno llegando ahora"
-        else -> "$nombre: el próximo en ${prox.minutos} min"
+        else -> "$nombre: el próximo en ${prox.minutos} min" + if (prox.corto) " (hasta ${abreviado(prox.terminaEn)})" else ""
     }
     Row(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp).fillMaxWidth().heightIn(min = 52.dp)
@@ -368,24 +385,64 @@ private fun Acerca(onCerrar: () -> Unit) {
         dismissButton = { TextButton(onClick = { uri.openUri(POLITICA) }) { Text("Política de privacidad") } },
         title = { Text("Acerca de AlToke") },
         text = {
-            Text(
-                "AlToke no es una app oficial: no es de EFE ni de Metro Valparaíso.\n\n" +
-                    "Los tiempos son los mismos que publica el Merval y pueden fallar. " +
-                    "Si un tren se demora más de lo esperado, te lo marcamos como atrasado.\n\n" +
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "AlToke no es una app oficial y no representa a ninguna entidad pública: " +
+                        "no es de EFE ni de Metro Valparaíso (Merval).\n\n" +
+                        "Los tiempos de llegada vienen de los datos públicos que publica Metro Valparaíso " +
+                        "y pueden fallar. Si un tren se demora más de lo esperado, te lo marcamos como atrasado. " +
+                        "Para información oficial, revisa las fuentes:"
+                )
+                FUENTES.forEach { (nombre, url) ->
+                    TextButton(onClick = { uri.openUri(url) }) { Text(nombre) }
+                }
+                Text(
                     "No te pide cuenta ni tiene publicidad. Tu ubicación solo se usa para sugerirte " +
-                    "la estación más cercana; no se guarda ni se envía.\n\n" +
-                    "Tipografía Barlow Semi Condensed, licencia SIL Open Font License 1.1."
-            )
+                        "la estación más cercana; no se guarda ni se envía.\n\n" +
+                        "Tipografía Barlow Semi Condensed, licencia SIL Open Font License 1.1."
+                )
+            }
         },
     )
 }
 
 private const val POLITICA = "https://altoke.sebag20xx.cl/privacidad/"
 
+/** Fuentes oficiales; Google Play exige enlazarlas porque la app muestra información de una empresa pública. */
+private val FUENTES = listOf(
+    "EFE: servicio Limache–Puerto" to "https://www.efe.cl/nuestros-servicios/limache-puerto/",
+    "Datos de Metro Valparaíso (API pública)" to "https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A8%2C%22idDestino%22%3A20%7D",
+    "Cómo consultar esos datos" to "https://altoke.sebag20xx.cl/datos/",
+)
+
 private fun tituloProximo(id: Int, s: Sentido) = when {
     s == Sentido.PUERTO -> "Próximo tren a Puerto"
     id == LIMACHE -> "Próximo tren llegando a Limache"
-    else -> "Próximo tren a Limache"
+    else -> "Próximo tren hacia Limache"
+}
+
+/**
+ * Hasta dónde llega el tren, para la tarjeta grande. Hacia Puerto no se dice (todos llegan a Puerto),
+ * y en Limache tampoco (ahí solo aparecen los que llegan).
+ */
+private fun destino(sv: Servicio, estacion: Int): String? {
+    val fin = sv.terminaEn
+    return when {
+        fin.isEmpty() || fin == "Puerto" || estacion == LIMACHE -> null
+        !sv.corto -> "Va hasta Limache"
+        nombreDe(estacion) == fin -> "Termina aquí, en $fin"
+        else -> "Va solo hasta $fin, no llega a Limache"
+    }
+}
+
+/** Lo mismo, corto, para las filas del tablero. */
+private fun destinoCorto(sv: Servicio, estacion: Int): String? {
+    val fin = sv.terminaEn
+    return when {
+        fin.isEmpty() || fin == "Puerto" || estacion == LIMACHE -> null
+        nombreDe(estacion) == fin -> "termina aquí"
+        else -> "hasta ${abreviado(fin)}"
+    }
 }
 
 private fun tren(st: UiState, sv: Servicio): Tren? = st.posiciones.firstOrNull { it.idServicio == sv.idServicio }

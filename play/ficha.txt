@@ -1,0 +1,20 @@
+DESCRIPCIÓN BREVE (máx. 80 caracteres)
+Cuánto le falta al próximo tren Limache–Puerto en tu estación. App no oficial.
+
+DESCRIPCIÓN COMPLETA
+AVISO: AlToke es una app no oficial y no representa a ninguna entidad pública. No pertenece ni está asociada a EFE (Empresa de los Ferrocarriles del Estado) ni a Metro Valparaíso (Merval).
+
+AlToke te dice al toque cuánto le falta al próximo tren en tu estación, hacia Puerto o hacia Limache.
+
+- Minutos al próximo tren, la hora a la que pasa y de dónde viene.
+- Avisa cuando un tren va solo hasta Sargento Aldea y no llega a Limache.
+- Aviso cuando un tren viene atrasado.
+- Mapa de toda la línea con los trenes en camino.
+- Sugiere la estación más cercana (la ubicación es opcional y se usa solo en el teléfono).
+- Modo claro y oscuro. Sin cuenta, sin publicidad, sin rastreo.
+
+FUENTES DE LA INFORMACIÓN
+Los tiempos de llegada vienen de los datos públicos que publica Metro Valparaíso y pueden tener diferencias con la realidad. Para información oficial del servicio, revisa:
+- EFE, servicio Limache–Puerto: https://www.efe.cl/nuestros-servicios/limache-puerto/
+- Datos públicos de Metro Valparaíso: https://ms4.metrovalparaiso.cl/
+  (requiere parámetros; cómo consultarlos y ejemplos: https://altoke.sebag20xx.cl/datos/)
