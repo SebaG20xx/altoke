@@ -80,3 +80,24 @@ footer {
   color: var(--gris);
   font-size: 0.9375rem;
 }
+
+code {
+  font: 0.9em ui-monospace, Consolas, monospace;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  padding: 0 0.3em;
+  overflow-wrap: anywhere;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--panel);
+  margin: 0.5rem 0 1.5rem;
+}
+th, td {
+  text-align: left;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--linea);
+}
+th { color: var(--gris); font-weight: 600; }

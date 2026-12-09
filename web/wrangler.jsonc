@@ -1,14 +1,21 @@
 {
-  // Sitio estático de AlToke: portada y política de privacidad (exigida por Google Play).
+  // Sitio de AlToke: portada, política de privacidad (exigida por Google Play) y la webapp en /app/.
+  // El Worker solo atiende /api/*; el resto lo sirven los assets estáticos.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "altoke-web",
   "account_id": "822102269dcae61169f30803ce14a749",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
   "routes": [{ "pattern": "altoke.sebag20xx.cl", "custom_domain": true }],
+  // Sin cron. El vigilante de trenes cortos (dic. 2026) se apagó; sus registros siguen en el
+  // KV "HALLAZGOS" (id 9e8592b8c2c440a4a2e6bb0e7634dedf). La lista vacía borra el cron ya publicado.
+  "triggers": { "crons": [] },
   "workers_dev": false
 }

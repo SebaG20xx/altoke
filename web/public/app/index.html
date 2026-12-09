@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AlToke · Próximo tren</title>
+  <meta name="description" content="Cuánto le falta al próximo tren Limache–Puerto en tu estación. App no oficial.">
+  <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="icon" href="/app/icono-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/app/icono-192.png">
+  <link rel="stylesheet" href="/app/app.css">
+  <script type="module" src="/app/app.js"></script>
+</head>
+<body>
+  <div id="app" aria-live="off"><p class="cargando-inicial">Cargando…</p></div>
+  <dialog id="acerca" aria-labelledby="acerca-titulo">
+    <h2 id="acerca-titulo">Acerca de AlToke</h2>
+    <p>AlToke no es una app oficial y no representa a ninguna entidad pública: no es de EFE ni de Metro Valparaíso (Merval).</p>
+    <p>Los tiempos de llegada vienen de los datos públicos que publica Metro Valparaíso y pueden fallar. Si un tren se demora más de lo esperado, te lo marcamos como atrasado. Para información oficial, revisa las fuentes: <a href="https://www.efe.cl/nuestros-servicios/limache-puerto/" target="_blank" rel="noopener">EFE, servicio Limache–Puerto</a> y los <a href="https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A8%2C%22idDestino%22%3A20%7D" target="_blank" rel="noopener">datos públicos de Metro Valparaíso</a> (<a href="/datos/" target="_blank" rel="noopener">cómo consultarlos</a>).</p>
+    <p>No te pide cuenta ni tiene publicidad. Tu ubicación solo se usa para sugerirte la estación más cercana; no se guarda ni se envía.</p>
+    <p>Tipografía Barlow Semi Condensed, licencia SIL Open Font License 1.1.</p>
+    <form method="dialog" class="acerca-botones">
+      <a href="/privacidad/">Política de privacidad</a>
+      <button value="ok">Entendido</button>
+    </form>
+  </dialog>
+  <noscript><p style="padding:1rem">AlToke necesita JavaScript para mostrar los trenes.</p></noscript>
+</body>
+</html>
