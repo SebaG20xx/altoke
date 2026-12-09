@@ -38,7 +38,9 @@ Sin `android/keystore.properties` la versión release se firma con la llave de d
 ## Estructura
 
 - `android/` — la app (Kotlin + Jetpack Compose).
-- `web/` — sitio y [política de privacidad](https://altoke.sebag20xx.cl/privacidad/), publicado con Cloudflare Workers (`npx wrangler deploy`).
+- `web/` — sitio, [política de privacidad](https://altoke.sebag20xx.cl/privacidad/) y la versión web en `/app/`, publicado con Cloudflare Workers (`npx wrangler deploy`; para probar en local, `npx wrangler dev`).
+  - `web/src/worker.js` — `/api/trenes`: la API del Merval no permite llamadas desde el navegador (no tiene CORS), así que el Worker consulta todas las estaciones y entrega una sola respuesta, guardada 20 s en caché.
+  - `web/public/app/` — la webapp (HTML, CSS y JS sin compilación). Se puede instalar como app desde el navegador (PWA).
 - `play/` — ícono, gráfico destacado y capturas de la ficha de Google Play.
 
 ## Licencia

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>De dónde salen los datos · AlToke</title>
+  <meta name="description" content="Fuentes oficiales de la información que muestra AlToke y cómo consultar directamente los datos públicos de Metro Valparaíso.">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main>
+  <a class="marca" href="/">ALTOKE</a>
+
+  <h1>De dónde salen los datos</h1>
+  <p class="bajada">Fuentes oficiales de la información que muestra AlToke.</p>
+
+  <div class="panel">
+    <p><strong>AlToke es una app no oficial y no representa a ninguna entidad pública.</strong> No pertenece ni está asociada a EFE (Empresa de los Ferrocarriles del Estado) ni a Metro Valparaíso (Merval). Los tiempos que muestra son los mismos que publica Metro Valparaíso y pueden tener diferencias con la realidad.</p>
+  </div>
+
+  <h2>Fuentes oficiales</h2>
+  <ul>
+    <li><strong>EFE, servicio Limache–Puerto:</strong> estaciones, trazado, horarios y tarifas del servicio.<br><a href="https://www.efe.cl/nuestros-servicios/limache-puerto/">https://www.efe.cl/nuestros-servicios/limache-puerto/</a></li>
+    <li><strong>Servicio público de tiempos de llegada de Metro Valparaíso:</strong> de aquí salen los minutos que faltan para cada tren.<br><code>https://ms4.metrovalparaiso.cl/</code></li>
+  </ul>
+
+  <h2>Cómo consultar los tiempos de llegada</h2>
+  <p>El servicio de Metro Valparaíso necesita un parámetro <code>arg</code> con la estación de origen y el sentido de viaje, en formato JSON. Si se abre sin ese parámetro responde <code>COD-002. Falta uno o mas parametros obligatorios</code>, que no es una falla: solo indica que falta decir qué estación consultar.</p>
+  <p>La consulta tiene esta forma:</p>
+  <p><code>https://ms4.metrovalparaiso.cl/?arg={"idOrigen":ESTACIÓN,"idDestino":SENTIDO}</code></p>
+  <ul>
+    <li><code>idOrigen</code>: número de la estación (tabla de abajo).</li>
+    <li><code>idDestino</code>: <code>1</code> para trenes hacia Puerto, <code>20</code> para trenes hacia Limache.</li>
+  </ul>
+
+  <p>Ejemplos que se pueden abrir directamente:</p>
+  <ul>
+    <li><a href="https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A8%2C%22idDestino%22%3A20%7D">Viña del Mar, trenes hacia Limache</a></li>
+    <li><a href="https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A8%2C%22idDestino%22%3A1%7D">Viña del Mar, trenes hacia Puerto</a></li>
+    <li><a href="https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A12%2C%22idDestino%22%3A1%7D">Quilpué, trenes hacia Puerto</a></li>
+  </ul>
+  <p>La respuesta trae, en <code>object.servicios</code>, hasta tres próximos trenes con el tiempo que falta (<code>tiempo</code>), hacia dónde van (<code>hasta</code>) y si son de uno o dos coches (<code>tipo</code>: simple o doble). Fuera del horario de servicio la lista viene vacía.</p>
+
+  <h2>Números de estación</h2>
+  <table>
+    <thead><tr><th>N.º</th><th>Estación</th><th>N.º</th><th>Estación</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Puerto</td><td>11</td><td>El Salto</td></tr>
+      <tr><td>2</td><td>Bellavista</td><td>12</td><td>Quilpué</td></tr>
+      <tr><td>3</td><td>Francia</td><td>13</td><td>El Sol</td></tr>
+      <tr><td>4</td><td>Barón</td><td>14</td><td>El Belloto</td></tr>
+      <tr><td>5</td><td>Portales</td><td>15</td><td>Las Américas</td></tr>
+      <tr><td>6</td><td>Recreo</td><td>16</td><td>La Concepción</td></tr>
+      <tr><td>7</td><td>Miramar</td><td>17</td><td>Villa Alemana</td></tr>
+      <tr><td>8</td><td>Viña del Mar</td><td>18</td><td>Sargento Aldea</td></tr>
+      <tr><td>9</td><td>Hospital</td><td>19</td><td>Peñablanca</td></tr>
+      <tr><td>10</td><td>Chorrillos</td><td>20</td><td>Limache</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <a href="/">Inicio</a> · <a href="/privacidad/">Política de privacidad</a> · <a href="mailto:contacto@sebag20xx.cl">contacto@sebag20xx.cl</a>
+  </footer>
+</main>
+</body>
+</html>
