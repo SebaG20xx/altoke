@@ -40,6 +40,7 @@ import cl.sebag20xx.altoke.data.ID_EL_SALTO
 import cl.sebag20xx.altoke.data.LIMACHE
 import cl.sebag20xx.altoke.data.Sentido
 import cl.sebag20xx.altoke.data.Tren
+import cl.sebag20xx.altoke.data.abreviado
 import cl.sebag20xx.altoke.data.sinTrenes
 
 /** Toda la línea: trenes hacia Puerto a la izquierda, hacia Limache a la derecha. */
@@ -125,13 +126,14 @@ private fun Chip(x: Tren) {
     val t = LocalTablero.current
     val puerto = x.sentido == Sentido.PUERTO
     val tinta = if (puerto) t.selTinta else t.tinta
-    val texto = (if (x.minutos == 0) "llegando" else "${x.minutos} min") + if (x.doble) " ×2" else ""
+    val texto = (if (x.minutos == 0) "llegando" else "${x.minutos} min") + (if (x.doble) " ×2" else "") +
+        if (x.corto) " · ${abreviado(x.terminaEn)}" else ""
     Row(
         Modifier.padding(2.dp).clip(RoundedCornerShape(50))
             .background(if (puerto) t.sel else t.panel)
-            .then(if (puerto) Modifier else Modifier.border(1.dp, t.borde, RoundedCornerShape(50)))
+            .then(if (puerto) Modifier else Modifier.border(if (x.corto) 2.dp else 1.dp, if (x.corto) t.alerta else t.borde, RoundedCornerShape(50)))
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .semantics(mergeDescendants = true) { contentDescription = (if (puerto) "Hacia Puerto, " else "Hacia Limache, ") + texto },
+            .semantics(mergeDescendants = true) { contentDescription = (if (puerto) "Hacia Puerto, " else if (x.corto) "Hacia ${x.terminaEn}, " else "Hacia Limache, ") + texto },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (puerto) Icon(Iconos.izquierda, null, tint = tinta, modifier = Modifier.size(12.dp))
