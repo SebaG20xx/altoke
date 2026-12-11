@@ -1,6 +1,5 @@
 package cl.sebag20xx.altoke.data
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -8,11 +7,26 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import cl.sebag20xx.altoke.plataforma.Config
+import cl.sebag20xx.altoke.plataforma.ahoraMs
+import cl.sebag20xx.altoke.plataforma.esSinInternet
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.encodeURLParameter
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Cliente de la API pública de próximos trenes de Metro Valparaíso (ms4.metrovalparaiso.cl).
@@ -58,12 +72,13 @@ fun cercanas(lat: Double, lon: Double, n: Int = 3): List<Cercana> =
 
 private fun distancia(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
     val r = 6_371_000.0
-    val dLa = Math.toRadians(la2 - la1)
-    val dLo = Math.toRadians(lo2 - lo1)
-    val a = Math.sin(dLa / 2).let { it * it } +
-        Math.cos(Math.toRadians(la1)) * Math.cos(Math.toRadians(la2)) * Math.sin(dLo / 2).let { it * it }
-    return 2 * r * Math.asin(Math.sqrt(a))
+    val dLa = rad(la2 - la1)
+    val dLo = rad(lo2 - lo1)
+    val a = sin(dLa / 2).let { it * it } + cos(rad(la1)) * cos(rad(la2)) * sin(dLo / 2).let { it * it }
+    return 2 * r * asin(sqrt(a))
 }
+
+private fun rad(g: Double) = g * kotlin.math.PI / 180
 
 const val PUERTO = 1
 const val LIMACHE = 20
@@ -119,49 +134,41 @@ class MervalApi {
     private data class Cacheado(val t: Long, val c: Consulta)
 
     private val cache = HashMap<String, Cacheado>()
+    private val http = HttpClient {
+        install(HttpTimeout) { connectTimeoutMillis = 10_000; requestTimeoutMillis = 15_000; socketTimeoutMillis = 10_000 }
+    }
     private val mutex = Mutex()
     private val limite = Semaphore(6) // no saturar la API
 
     private suspend fun consultar(origen: Int, destino: Int): Consulta {
         val key = "$origen-$destino"
-        mutex.withLock { cache[key]?.takeIf { System.currentTimeMillis() - it.t < CACHE_MS }?.let { return it.c } }
+        mutex.withLock { cache[key]?.takeIf { ahoraMs() - it.t < CACHE_MS }?.let { return it.c } }
         val c = limite.withPermit { pedir(origen, destino) }
-        mutex.withLock { cache[key] = Cacheado(System.currentTimeMillis(), c) }
+        mutex.withLock { cache[key] = Cacheado(ahoraMs(), c) }
         return c
     }
 
-    private suspend fun pedir(origen: Int, destino: Int): Consulta = withContext(Dispatchers.IO) {
-        if (cl.sebag20xx.altoke.BuildConfig.DEMO) return@withContext Demo.consulta(origen, destino)
+    private suspend fun pedir(origen: Int, destino: Int): Consulta {
+        if (Config.demo) return Demo.consulta(origen, destino)
         val arg = """{"idOrigen":$origen,"idDestino":$destino}"""
-        val url = URL("https://ms4.metrovalparaiso.cl/?arg=" + URLEncoder.encode(arg, "UTF-8"))
-        val con = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000
-            readTimeout = 10_000
-            setRequestProperty("Accept", "application/json")
+        val body = http.get("https://ms4.metrovalparaiso.cl/?arg=" + arg.encodeURLParameter()) {
+            header("Accept", "application/json")
+        }.bodyAsText()
+        val json = Json.parseToJsonElement(body).jsonObject
+        if (json.texto("status") != "OK") throw ApiException(json.texto("message").ifEmpty { "Respuesta inválida" })
+        val obj = json.objeto("object")
+        val servicios = obj?.lista("servicios").orEmpty().mapNotNull { it as? JsonObject }.map { s ->
+            val tiempo = s.texto("tiempo")
+            Servicio(
+                idServicio = s.texto("idServicio"),
+                hasta = s.texto("hasta"),
+                doble = s.texto("tipo") == "doble",
+                minutos = if (tiempo == "cercano") 0 else tiempo.takeWhile { it.isDigit() }.toIntOrNull() ?: 0,
+            )
         }
-        try {
-            val body = con.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(body)
-            if (json.optString("status") != "OK") throw ApiException(json.optString("message", "Respuesta inválida"))
-            val obj = json.optJSONObject("object") ?: JSONObject()
-            val arr = obj.optJSONArray("servicios")
-            val servicios = (0 until (arr?.length() ?: 0)).map { i ->
-                val s = arr!!.getJSONObject(i)
-                val tiempo = s.optString("tiempo")
-                Servicio(
-                    idServicio = s.optString("idServicio"),
-                    hasta = s.optString("hasta"),
-                    doble = s.optString("tipo") == "doble",
-                    minutos = if (tiempo == "cercano") 0 else tiempo.takeWhile { it.isDigit() }.toIntOrNull() ?: 0,
-                )
-            }
-            val tramos = obj.optJSONObject("estado")?.optJSONArray("tramos")
-            val incidencias = (0 until (tramos?.length() ?: 0)).map { tramos!!.get(it).toString() }
-            val estado = json.optJSONObject("message")?.optJSONObject("serviceState")?.optString("warningMessage")?.takeIf { it.isNotBlank() }
-            Consulta(servicios, incidencias, estado)
-        } finally {
-            con.disconnect()
-        }
+        val incidencias = obj?.objeto("estado")?.lista("tramos").orEmpty().map { (it as? JsonPrimitive)?.content ?: it.toString() }
+        val estado = json.objeto("message")?.objeto("serviceState")?.texto("warningMessage")?.takeIf { it.isNotBlank() }
+        return Consulta(servicios, incidencias, estado)
     }
 
     /** Próximos trenes de una estación en un sentido. */
@@ -229,10 +236,8 @@ class MervalApi {
         }
     }
 
-    private fun mensaje(e: Exception) = when (e) {
-        is java.net.UnknownHostException -> "Estás sin internet"
-        else -> "No pudimos cargar los horarios. Revisa tu conexión"
-    }
+    private fun mensaje(e: Exception) =
+        if (esSinInternet(e)) "Estás sin internet" else "No pudimos cargar los horarios. Revisa tu conexión"
 
     class ApiException(msg: String) : Exception(msg)
 
@@ -240,3 +245,12 @@ class MervalApi {
         const val CACHE_MS = 20_000L
     }
 }
+
+// Lectura tolerante del JSON, igual que optString/optJSONObject de org.json: lo que falta queda vacío.
+private fun JsonObject.texto(k: String): String = when (val v = this[k]) {
+    null, JsonNull -> ""
+    is JsonPrimitive -> v.content
+    else -> v.toString()
+}
+private fun JsonObject.objeto(k: String): JsonObject? = this[k] as? JsonObject
+private fun JsonObject.lista(k: String): List<JsonElement>? = this[k] as? JsonArray

@@ -1,6 +1,11 @@
 package cl.sebag20xx.altoke.ui
 
-import androidx.activity.compose.BackHandler
+import cl.sebag20xx.altoke.plataforma.Atras
+import cl.sebag20xx.altoke.plataforma.Config
+import cl.sebag20xx.altoke.plataforma.ahoraMs
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,7 +69,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import cl.sebag20xx.altoke.MainViewModel
 import cl.sebag20xx.altoke.UiState
 import cl.sebag20xx.altoke.data.LIMACHE
@@ -77,15 +82,12 @@ import cl.sebag20xx.altoke.data.corto
 import cl.sebag20xx.altoke.data.terminaEn
 import cl.sebag20xx.altoke.data.nombreDe
 import cl.sebag20xx.altoke.data.sinTrenes
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MetroApp(vm: MainViewModel) {
-    val st by vm.state.collectAsStateWithLifecycle()
+    val st by vm.state.collectAsState()
     var selector by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var info by remember { mutableStateOf(false) }
@@ -95,13 +97,13 @@ fun MetroApp(vm: MainViewModel) {
         return
     }
     if (selector) {
-        BackHandler { selector = false }
+        Atras { selector = false }
         Elegir(st, vm, onElegir = { vm.elegirEstacion(it); selector = false }, onVolver = { selector = false })
         return
     }
 
     // En Línea, atrás vuelve primero a Mi estación.
-    BackHandler(enabled = tab != 0) { tab = 0 }
+    Atras(activo = tab != 0) { tab = 0 }
 
     val t = LocalTablero.current
     val colores = NavigationBarItemDefaults.colors(
@@ -466,13 +468,21 @@ private fun detalle(sv: Servicio, tren: Tren?, atraso: Int?, estacion: Int, larg
     return partes.joinToString(" · ")
 }
 
-private fun pasa(minutos: Int): String = hora(System.currentTimeMillis() + minutos * 60_000L)
+private fun pasa(minutos: Int): String = hora(ahoraMs() + minutos * 60_000L)
 
 /** En la compilación demo el reloj se corre a las 08:12, para que las capturas muestren horario de servicio. */
-private val desfase: Long = if (!cl.sebag20xx.altoke.BuildConfig.DEMO) 0L else java.util.Calendar.getInstance().let { c ->
-    val ahora = c.timeInMillis
-    c.set(java.util.Calendar.HOUR_OF_DAY, 8); c.set(java.util.Calendar.MINUTE, 12)
-    c.timeInMillis - ahora
+private val desfase: Long by lazy {
+    if (!Config.demo) 0L else {
+        val t = local(ahoraMs())
+        ((8 * 60 + 12) - (t.hour * 60 + t.minute)) * 60_000L
+    }
 }
 
-internal fun hora(ms: Long): String = SimpleDateFormat("HH:mm", Locale.forLanguageTag("es-CL")).format(Date(ms + desfase))
+private fun local(ms: Long) = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.currentSystemDefault())
+
+/** Hora local HH:MM (la usa también el widget de Android). */
+fun hora(ms: Long): String = local(ms + desfase).let { "${it.hour.toString().padStart(2, '0')}:${it.minute.toString().padStart(2, '0')}" }
+
+/** 850 → "850 m"; 1234 → "1,2 km". */
+internal fun metrosOKm(m: Int): String =
+    if (m < 1000) "$m m" else ((m + 50) / 100).let { d -> "${d / 10},${d % 10} km" }

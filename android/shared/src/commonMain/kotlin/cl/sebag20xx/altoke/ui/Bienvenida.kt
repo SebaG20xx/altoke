@@ -1,10 +1,5 @@
 package cl.sebag20xx.altoke.ui
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,14 +33,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
+import cl.sebag20xx.altoke.plataforma.Atras
+import cl.sebag20xx.altoke.plataforma.rememberPermisoUbicacion
 import cl.sebag20xx.altoke.MainViewModel
 import cl.sebag20xx.altoke.UiState
 import cl.sebag20xx.altoke.data.LIMACHE
@@ -57,18 +52,17 @@ private enum class Fase { PREGUNTA, CERCANA, LISTA, SENTIDO }
 /** Primer uso: ubicación opcional → estación sugerida o lista → sentido. */
 @Composable
 fun Bienvenida(st: UiState, vm: MainViewModel) {
-    val ctx = LocalContext.current
     var fase by rememberSaveable { mutableStateOf(if (st.estacion != null) Fase.SENTIDO else Fase.PREGUNTA) }
-    val permiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+    val permiso = rememberPermisoUbicacion { ok ->
         if (ok) { vm.ubicar(); fase = Fase.CERCANA } else fase = Fase.LISTA
     }
 
     if (fase == Fase.LISTA) {
-        BackHandler { fase = Fase.PREGUNTA }
+        Atras { fase = Fase.PREGUNTA }
         Elegir(st, vm, onElegir = { vm.elegirEstacion(it); fase = Fase.SENTIDO }, onVolver = { fase = Fase.PREGUNTA })
         return
     }
-    if (fase != Fase.PREGUNTA) BackHandler { fase = Fase.PREGUNTA }
+    if (fase != Fase.PREGUNTA) Atras { fase = Fase.PREGUNTA }
 
     val t = LocalTablero.current
     // Con scroll: en horizontal o con letra grande, la segunda opción no debe quedar fuera de la pantalla.
@@ -83,8 +77,7 @@ fun Bienvenida(st: UiState, vm: MainViewModel) {
         when (fase) {
             Fase.PREGUNTA -> Pregunta(
                 onUbicacion = {
-                    val ya = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                    if (ya) { vm.ubicar(); fase = Fase.CERCANA } else permiso.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    if (permiso.concedido()) { vm.ubicar(); fase = Fase.CERCANA } else permiso.pedir()
                 },
                 onLista = { fase = Fase.LISTA },
             )
@@ -217,4 +210,4 @@ private fun Boton(texto: String, principal: Boolean, icono: (@Composable (Color)
     }
 }
 
-private fun distancia(m: Int) = if (m < 1000) "$m m" else "%.1f km".format(m / 1000.0).replace('.', ',')
+private fun distancia(m: Int) = metrosOKm(m)

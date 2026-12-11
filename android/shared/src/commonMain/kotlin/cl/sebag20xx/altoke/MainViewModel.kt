@@ -1,8 +1,6 @@
 package cl.sebag20xx.altoke
 
-import android.app.Application
-import android.content.Context
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.sebag20xx.altoke.data.Cercana
 import cl.sebag20xx.altoke.data.LIMACHE
@@ -12,7 +10,9 @@ import cl.sebag20xx.altoke.data.Salidas
 import cl.sebag20xx.altoke.data.Sentido
 import cl.sebag20xx.altoke.data.Tren
 import cl.sebag20xx.altoke.data.cercanas
-import cl.sebag20xx.altoke.data.ubicacionAproximada
+import cl.sebag20xx.altoke.plataforma.Preferencias
+import cl.sebag20xx.altoke.plataforma.Ubicador
+import cl.sebag20xx.altoke.plataforma.ahoraMs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -52,13 +52,12 @@ data class UiState(
     val configurado get() = estacion != null && sentido != null
 }
 
-class MainViewModel(app: Application) : AndroidViewModel(app) {
-    private val prefs = app.getSharedPreferences("altoke", Context.MODE_PRIVATE)
+class MainViewModel(private val prefs: Preferencias, private val ubicador: Ubicador) : ViewModel() {
     private val api = MervalApi()
     private val _state = MutableStateFlow(
         UiState(
-            estacion = prefs.getInt("estacion", 0).takeIf { it in 1..20 },
-            sentido = prefs.getString("sentido", null)?.let { n -> Sentido.entries.firstOrNull { it.name == n } },
+            estacion = prefs.entero("estacion")?.takeIf { it in 1..20 },
+            sentido = prefs.texto("sentido")?.let { n -> Sentido.entries.firstOrNull { it.name == n } },
         )
     )
     val state: StateFlow<UiState> = _state
@@ -72,19 +71,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val vistos = HashMap<String, Pair<Int, Long>>()
 
     fun elegirEstacion(id: Int) {
-        prefs.edit().putInt("estacion", id).apply()
+        prefs.guardar("estacion", id)
         vistos.clear()
         _state.update {
             // En una terminal solo tiene sentido ir hacia la otra punta.
             val sentido = if (id == PUERTO) Sentido.LIMACHE else it.sentido
-            sentido?.let { s -> prefs.edit().putString("sentido", s.name).apply() }
+            sentido?.let { s -> prefs.guardar("sentido", s.name) }
             it.copy(estacion = id, sentido = sentido, principal = null, otro = null, posiciones = emptyList(), atrasos = emptyMap())
         }
         refrescar()
     }
 
     fun elegirSentido(s: Sentido) {
-        prefs.edit().putString("sentido", s.name).apply()
+        prefs.guardar("sentido", s.name)
         vistos.clear()
         _state.update { st -> st.copy(sentido = s, principal = st.otro, otro = st.principal, posiciones = emptyList(), atrasos = emptyMap()) }
         refrescar()
@@ -93,10 +92,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun ubicar() {
         viewModelScope.launch {
             _state.update { it.copy(ubicando = true, sinUbicacion = false) }
-            val loc = runCatching { ubicacionAproximada(getApplication()) }.getOrNull()
+            val loc = runCatching { ubicador.ubicar() }.getOrNull()
             _state.update {
                 if (loc == null) it.copy(ubicando = false, sinUbicacion = true)
-                else it.copy(ubicando = false, cercanas = cercanas(loc.latitude, loc.longitude))
+                else it.copy(ubicando = false, cercanas = cercanas(loc.lat, loc.lon))
             }
         }
     }
@@ -152,7 +151,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     cargando = false,
                     manual = false,
                     fallo = fallo,
-                    actualizado = if (fallo == null) System.currentTimeMillis() else it.actualizado,
+                    actualizado = if (fallo == null) ahoraMs() else it.actualizado,
                 )
             }
         }
@@ -160,7 +159,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Un tren está atrasado si sus minutos bajaron 2 o más menos de lo que pasó el tiempo. */
     private fun detectarAtrasos(salidas: Salidas?, previos: Map<String, Int>): Map<String, Int> {
-        val ahora = System.currentTimeMillis()
+        val ahora = ahoraMs()
         val servicios = salidas?.servicios ?: return previos
         val nuevos = HashMap<String, Int>()
         for (sv in servicios) {

@@ -50,7 +50,6 @@ import cl.sebag20xx.altoke.data.LIMACHE
 import cl.sebag20xx.altoke.data.sinTrenes
 import cl.sebag20xx.altoke.data.Sentido
 import cl.sebag20xx.altoke.data.VALENCIA
-import java.text.Normalizer
 
 /** Selector de estación como tablero: cada estación con su próximo tren hacia Puerto y hacia Limache. */
 @Composable
@@ -168,6 +167,9 @@ private fun Minutos(min: Int?, cargado: Boolean, sentido: String) {
     )
 }
 
-private fun distancia(m: Int) = if (m < 1000) "$m m" else "%.1f km".format(m / 1000.0).replace('.', ',')
+private fun distancia(m: Int) = metrosOKm(m)
 
-private fun normal(s: String) = Normalizer.normalize(s.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+/** Para buscar sin importar tildes: "peñablanca" y "penablanca" calzan. */
+private fun normal(s: String) = s.trim().lowercase().map { c -> TILDES[c] ?: c }.joinToString("")
+
+private val TILDES = mapOf('á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n')
