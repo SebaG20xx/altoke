@@ -16,5 +16,4 @@ AlToke te dice al toque cuánto le falta al próximo tren en tu estación, hacia
 FUENTES DE LA INFORMACIÓN
 Los tiempos de llegada vienen de los datos públicos que publica Metro Valparaíso y pueden tener diferencias con la realidad. Para información oficial del servicio, revisa:
 - EFE, servicio Limache–Puerto: https://www.efe.cl/nuestros-servicios/limache-puerto/
-- Datos públicos de Metro Valparaíso: https://ms4.metrovalparaiso.cl/
-  (requiere parámetros; cómo consultarlos y ejemplos: https://altoke.sebag20xx.cl/datos/)
+- Datos públicos de Metro Valparaíso (ejemplo: próximos trenes en una estación): https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A8%2C%22idDestino%22%3A20%7D

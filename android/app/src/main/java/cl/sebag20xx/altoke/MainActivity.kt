@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import cl.sebag20xx.altoke.widget.AltokeWidget
+import kotlinx.coroutines.launch
 import cl.sebag20xx.altoke.ui.MetroApp
 import cl.sebag20xx.altoke.ui.MetroTheme
 
@@ -24,6 +27,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         vm.detener()
+        // Al salir de la app el widget queda con los trenes recién vistos (y con la estación elegida).
+        lifecycleScope.launch { AltokeWidget.actualizar(applicationContext) }
         super.onStop()
     }
 }
