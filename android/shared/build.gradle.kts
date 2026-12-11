@@ -45,6 +45,7 @@ kotlin {
             implementation("androidx.core:core-ktx:1.19.0")
         }
         iosMain.dependencies {
+            implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
             implementation("io.ktor:ktor-client-darwin:3.6.2")
         }
     }
