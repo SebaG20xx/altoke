@@ -11,11 +11,15 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import cl.sebag20xx.altoke.R
+import androidx.compose.runtime.remember
+import cl.sebag20xx.altoke.recursos.Res
+import cl.sebag20xx.altoke.recursos.barlow_sc_bold
+import cl.sebag20xx.altoke.recursos.barlow_sc_semibold
+import org.jetbrains.compose.resources.Font
+import androidx.compose.runtime.ReadOnlyComposable
 
 /** Paleta del tablero: paneles de alto contraste y un solo color de alerta, reservado para cambios. */
 @Immutable
@@ -50,14 +54,12 @@ private val TableroClaro = Tablero(
 
 val LocalTablero = staticCompositionLocalOf { TableroOscuro }
 
-/** Barlow Semi Condensed (SIL OFL 1.1): cifras tabulares y títulos del tablero. */
-val Barlow = FontFamily(
-    Font(R.font.barlow_sc_semibold, FontWeight.SemiBold),
-    Font(R.font.barlow_sc_bold, FontWeight.Bold),
-)
-
-/** Estilos del tablero; el cuerpo usa Roboto, la fuente del sistema. */
-object Tipo {
+/**
+ * Estilos del tablero; el cuerpo usa la fuente del sistema.
+ * Barlow Semi Condensed (SIL OFL 1.1) para cifras tabulares y títulos. En Compose Multiplatform las
+ * fuentes se cargan dentro de la composición, por eso los estilos se entregan con LocalTipo.
+ */
+class Estilos(Barlow: FontFamily) {
     val marca = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp)
     val estacion = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 32.sp)
     val titulo = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 27.sp)
@@ -69,8 +71,19 @@ object Tipo {
     val grande = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 42.sp)
 }
 
+private val LocalTipo = staticCompositionLocalOf { Estilos(FontFamily.Default) }
+
+/** Los estilos del tablero; se usan igual que antes: Tipo.gigante, Tipo.hora… */
+val Tipo: Estilos
+    @Composable @ReadOnlyComposable get() = LocalTipo.current
+
 @Composable
 fun MetroTheme(content: @Composable () -> Unit) {
+    val barlow = FontFamily(
+        Font(Res.font.barlow_sc_semibold, FontWeight.SemiBold),
+        Font(Res.font.barlow_sc_bold, FontWeight.Bold),
+    )
+    val estilos = remember(barlow) { Estilos(barlow) }
     val oscuro = isSystemInDarkTheme()
     val t = if (oscuro) TableroOscuro else TableroClaro
     val esquema = if (oscuro) darkColorScheme(
@@ -88,7 +101,7 @@ fun MetroTheme(content: @Composable () -> Unit) {
         secondaryContainer = Color(0xFFE1E6EC), onSecondaryContainer = t.tinta,
         outline = t.borde, outlineVariant = t.linea, error = Color(0xFFB3261E),
     )
-    CompositionLocalProvider(LocalTablero provides t) {
+    CompositionLocalProvider(LocalTablero provides t, LocalTipo provides estilos) {
         MaterialTheme(colorScheme = esquema, typography = Typography(), content = content)
     }
 }

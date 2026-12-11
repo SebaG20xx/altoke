@@ -1,4 +1,4 @@
-package cl.sebag20xx.altoke.data
+package cl.sebag20xx.altoke.plataforma
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -15,8 +15,12 @@ import kotlin.coroutines.resume
  * Se usa solo en el teléfono para sugerir la estación más cercana: no se guarda ni se envía.
  * Quien llama debe haber obtenido ACCESS_COARSE_LOCATION.
  */
+class UbicadorAndroid(private val ctx: Context) : Ubicador {
+    override suspend fun ubicar(): Coordenadas? = ubicacionAproximada(ctx)?.let { Coordenadas(it.latitude, it.longitude) }
+}
+
 @SuppressLint("MissingPermission")
-suspend fun ubicacionAproximada(ctx: Context): Location? {
+private suspend fun ubicacionAproximada(ctx: Context): Location? {
     val lm = ctx.getSystemService(LocationManager::class.java) ?: return null
     val proveedores = lm.getProviders(true)
     val ultima = proveedores.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
