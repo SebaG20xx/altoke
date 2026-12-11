@@ -1,0 +1,34 @@
+# Proyecto Xcode de AlToke para iOS. No se guarda el .xcodeproj: se genera con XcodeGen
+#   brew install xcodegen && cd ios && xcodegen
+# La app es una cáscara en SwiftUI que muestra las pantallas del módulo compartido (android/shared).
+name: AlToke
+options:
+  bundleIdPrefix: cl.sebag20xx
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  AlToke:
+    type: application
+    platform: iOS
+    sources: [AlToke]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cl.sebag20xx.altoke
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: AlToke
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../android/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "AlTokeShared"]
+    preBuildScripts:
+      - name: Compilar el código compartido (Kotlin)
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/../android"
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode

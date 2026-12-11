@@ -4,9 +4,9 @@ name: iOS
 
 on:
   push:
-    paths: ["android/**", ".github/workflows/ios.yml"]
+    paths: ["android/**", "ios/**", ".github/workflows/ios.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/ios.yml"]
+    paths: ["android/**", "ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -45,3 +45,61 @@ jobs:
           name: AlTokeShared-simulador
           path: android/shared/build/bin/iosSimulatorArm64/debugFramework/
           retention-days: 7
+
+  # Arma la app completa, la abre en un simulador de iPhone y guarda una captura.
+  simulador:
+    needs: framework
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Caché de Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('android/build.gradle.kts', 'android/shared/build.gradle.kts') }}
+
+      - name: Generar el proyecto Xcode
+        working-directory: ios
+        run: brew install xcodegen && xcodegen
+
+      - name: Compilar la app para el simulador
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project AlToke.xcodeproj -scheme AlToke -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build | tail -60
+
+      - name: Abrir en un iPhone simulado y sacar capturas
+        working-directory: ios
+        run: |
+          DISPOSITIVO=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          xcrun simctl boot "$DISPOSITIVO"
+          xcrun simctl bootstatus "$DISPOSITIVO" -b
+          xcrun simctl install "$DISPOSITIVO" build/Build/Products/Debug-iphonesimulator/AlToke.app
+          xcrun simctl launch "$DISPOSITIVO" cl.sebag20xx.altoke
+          mkdir -p capturas
+          sleep 10 && xcrun simctl io "$DISPOSITIVO" screenshot capturas/1-inicio.png
+          # Estación Viña del Mar hacia Limache, guardada como lo haría la app, para ver trenes reales.
+          xcrun simctl terminate "$DISPOSITIVO" cl.sebag20xx.altoke
+          xcrun simctl spawn "$DISPOSITIVO" defaults write cl.sebag20xx.altoke estacion -int 8
+          xcrun simctl spawn "$DISPOSITIVO" defaults write cl.sebag20xx.altoke sentido -string LIMACHE
+          xcrun simctl launch "$DISPOSITIVO" cl.sebag20xx.altoke
+          sleep 20 && xcrun simctl io "$DISPOSITIVO" screenshot capturas/2-trenes.png
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-ios
+          path: ios/capturas/
+          retention-days: 14
