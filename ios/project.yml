@@ -15,14 +15,18 @@ targets:
     type: application
     platform: iOS
     sources: [AlToke]
+    # XcodeGen escribe este Info.plist al generar el proyecto (no se guarda en git).
+    info:
+      path: AlToke/Info.plist
+      properties:
+        CFBundleDisplayName: AlToke
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Compose Multiplatform lo exige para ir a 120 Hz; sin esto la app se cierra al abrir.
+        CADisableMinimumFrameDurationOnPhone: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cl.sebag20xx.altoke
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: AlToke
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../android/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
         OTHER_LDFLAGS: ["$(inherited)", "-framework", "AlTokeShared"]
