@@ -15,8 +15,8 @@ android {
         // 36 cumple el mínimo de Play (desde el 31-08-2026). Con 37 Play exigirá el botón de ubicación
         // del sistema (desde el 27-01-2027); subir cuando se implemente.
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.2"
+        versionCode = 6
+        versionName = "0.4.0"
     }
 
     // Llave de subida a Play: se lee de keystore.properties (fuera de git). Sin ese archivo,
@@ -37,7 +37,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (firma != null) signingConfigs.getByName("subida") else signingConfigs.getByName("debug")
         }
         // Solo para las capturas de Play: trenes simulados, se instala aparte (cl.sebag20xx.altoke.demo).
@@ -73,4 +73,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    // Glance trae WorkManager 2.7, cuya base de datos (Room) R8 deja inservible: la app se caía al abrir.
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }
