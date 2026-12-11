@@ -86,15 +86,21 @@ jobs:
           xcrun simctl boot "$DISPOSITIVO"
           xcrun simctl bootstatus "$DISPOSITIVO" -b
           xcrun simctl install "$DISPOSITIVO" build/Build/Products/Debug-iphonesimulator/AlToke.app
-          xcrun simctl launch "$DISPOSITIVO" cl.sebag20xx.altoke
           mkdir -p capturas
-          sleep 10 && xcrun simctl io "$DISPOSITIVO" screenshot capturas/1-inicio.png
-          # Estación Viña del Mar hacia Limache, guardada como lo haría la app, para ver trenes reales.
-          xcrun simctl terminate "$DISPOSITIVO" cl.sebag20xx.altoke
+          # Viña del Mar hacia Limache, guardada como lo haría la app, para ver trenes reales en la segunda captura.
+          abrir() {
+            xcrun simctl launch --console-pty "$DISPOSITIVO" cl.sebag20xx.altoke > "capturas/consola-$1.txt" 2>&1 &
+            sleep "$2"
+            xcrun simctl io "$DISPOSITIVO" screenshot "capturas/$1.png"
+            xcrun simctl terminate "$DISPOSITIVO" cl.sebag20xx.altoke || echo "La app ya no estaba corriendo (¿se cayó?)"
+          }
+          abrir 1-inicio 12
           xcrun simctl spawn "$DISPOSITIVO" defaults write cl.sebag20xx.altoke estacion -int 8
           xcrun simctl spawn "$DISPOSITIVO" defaults write cl.sebag20xx.altoke sentido -string LIMACHE
-          xcrun simctl launch "$DISPOSITIVO" cl.sebag20xx.altoke
-          sleep 20 && xcrun simctl io "$DISPOSITIVO" screenshot capturas/2-trenes.png
+          abrir 2-trenes 25
+          cp ~/Library/Logs/DiagnosticReports/AlToke* capturas/ 2>/dev/null || true
+          ls capturas
+          ! ls capturas | grep -q -E "\.ips$"
 
       - name: Guardar capturas
         if: always()
