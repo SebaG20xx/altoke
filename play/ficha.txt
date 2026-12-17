@@ -14,6 +14,6 @@ AlToke te dice al toque cuánto le falta al próximo tren en tu estación, hacia
 - Modo claro y oscuro. Sin cuenta, sin publicidad, sin rastreo.
 
 FUENTES DE LA INFORMACIÓN
-Los tiempos de llegada vienen de los datos públicos que publica Metro Valparaíso y pueden tener diferencias con la realidad. Para información oficial del servicio, revisa:
+Los tiempos de llegada vienen de la información pública del servicio Limache–Puerto, que opera EFE Valparaíso (Metro Valparaíso), filial de la Empresa de los Ferrocarriles del Estado. Pueden tener diferencias con la realidad. Información oficial del servicio:
 - EFE, servicio Limache–Puerto: https://www.efe.cl/nuestros-servicios/limache-puerto/
-- Datos públicos de Metro Valparaíso (ejemplo: próximos trenes que salen de Limache hacia Puerto): https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A20%2C%22idDestino%22%3A1%7D
+- Ministerio de Transportes y Telecomunicaciones, tren Limache–Puerto: https://mtt.gob.cl/tren-limache-puerto-iniciara-marzo-con-aumento-en-la-capacidad-de-transporte-y-mejor-frecuencia/
