@@ -1,8 +1,14 @@
 DESCRIPCIÓN BREVE (máx. 80 caracteres)
-Cuánto le falta al próximo tren Limache–Puerto en tu estación. App no oficial.
+Cuánto le falta al tren de Limache a Puerto en tu estación. App no oficial.
 
 DESCRIPCIÓN COMPLETA
 AVISO: AlToke es una app no oficial y no representa a ninguna entidad pública. No pertenece ni está asociada a EFE (Empresa de los Ferrocarriles del Estado) ni a Metro Valparaíso (Merval).
+
+FUENTES OFICIALES DE LA INFORMACIÓN
+Los horarios y tiempos de llegada vienen de la información pública del servicio Limache–Puerto, que opera EFE Valparaíso (Metro Valparaíso), filial de la Empresa de los Ferrocarriles del Estado. Pueden tener diferencias con la realidad. Fuentes oficiales:
+- EFE, horarios del tren Limache–Puerto: https://www.efe.cl/nuestros-servicios/limache-puerto/servicio-y-trazado/
+- EFE, frecuencias del tren Limache–Puerto: https://www.efe.cl/nuestros-servicios/limache-puerto/servicio-y-trazado/frecuencias/
+- Ministerio de Transportes y Telecomunicaciones (gobierno de Chile), tren Limache–Puerto: https://mtt.gob.cl/tren-limache-puerto-iniciara-marzo-con-aumento-en-la-capacidad-de-transporte-y-mejor-frecuencia/
 
 AlToke te dice al toque cuánto le falta al próximo tren en tu estación, hacia Puerto o hacia Limache.
 
@@ -12,8 +18,3 @@ AlToke te dice al toque cuánto le falta al próximo tren en tu estación, hacia
 - Mapa de toda la línea con los trenes en camino.
 - Sugiere la estación más cercana (la ubicación es opcional y se usa solo en el teléfono).
 - Modo claro y oscuro. Sin cuenta, sin publicidad, sin rastreo.
-
-FUENTES DE LA INFORMACIÓN
-Los tiempos de llegada vienen de la información pública del servicio Limache–Puerto, que opera EFE Valparaíso (Metro Valparaíso), filial de la Empresa de los Ferrocarriles del Estado. Pueden tener diferencias con la realidad. Información oficial del servicio:
-- EFE, servicio Limache–Puerto: https://www.efe.cl/nuestros-servicios/limache-puerto/
-- Ministerio de Transportes y Telecomunicaciones, tren Limache–Puerto: https://mtt.gob.cl/tren-limache-puerto-iniciara-marzo-con-aumento-en-la-capacidad-de-transporte-y-mejor-frecuencia/

@@ -412,9 +412,9 @@ private const val POLITICA = "https://altoke.sebag20xx.cl/privacidad/"
 
 /** Fuentes oficiales; Google Play exige enlazarlas porque la app muestra información de una empresa pública. */
 private val FUENTES = listOf(
-    "EFE: servicio Limache–Puerto" to "https://www.efe.cl/nuestros-servicios/limache-puerto/",
-    "Datos de Metro Valparaíso (API pública)" to "https://ms4.metrovalparaiso.cl/?arg=%7B%22idOrigen%22%3A8%2C%22idDestino%22%3A20%7D",
-    "Cómo consultar esos datos" to "https://altoke.sebag20xx.cl/datos/",
+    "EFE: horarios del tren Limache–Puerto" to "https://www.efe.cl/nuestros-servicios/limache-puerto/servicio-y-trazado/",
+    "EFE: frecuencias del tren Limache–Puerto" to "https://www.efe.cl/nuestros-servicios/limache-puerto/servicio-y-trazado/frecuencias/",
+    "Ministerio de Transportes (gob.cl): tren Limache–Puerto" to "https://mtt.gob.cl/tren-limache-puerto-iniciara-marzo-con-aumento-en-la-capacidad-de-transporte-y-mejor-frecuencia/",
 )
 
 private fun tituloProximo(id: Int, s: Sentido) = when {
